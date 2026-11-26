@@ -1,20 +1,18 @@
 <h1>ONT Pooling Monitor – User Manual</h1>
 
-<h2>Overview</h2>
-<p><b>ONT Pooling Monitor</b> is a continuous monitoring and demultiplexing tool for Oxford Nanopore sequencing runs using custom primers and custom barcode/index combinations.</p>
+<h2>Why Use ONT Pooling Monitor?</h2>
+<p><b>ONT Pooling Monitor</b> is a continuous monitoring and demultiplexing tool for Oxford Nanopore sequencing runs using custom primers and custom barcode/index combinations. ONT Pooling Monitor is designed to help reduce over-sequencing, under-sequencing and wasted flowcell capacity while providing rapid quality-control information during multiplexed ONT sequencing.</p>
 
-<p>When you press <b>Run monitoring</b>, the software analyses existing FASTQ files and periodically discovers new files and estimates whether each sample has reached the desired sequencing depth. It can help you:</p>
+<p>It can help you:</p>
 <ul>
 <li>Follow sequencing progress automatically during an active run</li>
 <li>Detect under-sequenced samples early</li>
 <li>Estimate remaining sequencing time (ETA)</li>
 <li>Reduce unnecessary sequencing time and costs</li>
 <li>Verify that expected barcode/index and primer combinations are being detected</li>
-<li>In the licensed version, detect known barcode/index sequences that were not expected in the current run</li>
+<li>Detect known barcode/index sequences that were not expected in the current run</li>
+<li>Demultiplex reads into sample directories, eventually orient reads and trim to insert only</li>
 </ul>
-
-<h2>Why Use ONT Pooling Monitor?</h2>
-<p>ONT Pooling Monitor is designed to help reduce over-sequencing, under-sequencing and wasted flowcell capacity while providing rapid quality-control information during multiplexed ONT sequencing.</p>
 
 <h2>Recommended Use Cases</h2>
 <ul>
@@ -28,241 +26,6 @@
 <li>Large multiplexed sequencing runs</li>
 <li>Research and commercial sequencing workflows</li>
 </ul>
-
-<h2>Starting the Software</h2>
-<h3>Graphical interface</h3>
-<p>Start the <b>ONT Pooling Monitor</b> application from the distributed application folder.</p>
-
-<h2>Basic Setup</h2>
-
-<h3>1. Select the FASTQ Directory</h3>
-<p>Choose the directory containing FASTQ files from the ONT sequencing run. Supported extensions are <b>.fastq</b>, <b>.fastq.gz</b>, <b>.fq</b>, and <b>.fq.gz</b>.</p>
-<p>Monitoring continues automatically. The software checks the selected directory (not subdirectories) for new FASTQ files and processes each file once per session. Files must have unchanged size and modification time during a two-second check; this is a heuristic, not a guarantee that writing has finished. An incomplete or corrupt FASTQ stops monitoring; restart after the file is complete.</p>
-<h3>2. Select the Index TSV File</h3>
-<p>The <b>Index TSV</b> defines the samples and the primer/index combinations expected in the current run.</p>
-<p><b>The file must be tab-separated (TSV) and must not contain a header.</b> Comma-separated CSV input is not accepted for this file. Each non-empty line must contain exactly five columns in this order:</p>
-<ol>
-<li>sample name</li>
-<li>forward primer name</li>
-<li>reverse primer name</li>
-<li>forward index sequence</li>
-<li>reverse index sequence</li>
-</ol>
-
-<pre>S144	Bac_27F	Bac_1492R	ATACATCACA	TCTCCATTGA
-S145	Bac_27F	Bac_1492R	CGTATGACAA	AGTTCAGTCA</pre>
-
-<p>A sample is recognized from the required <b>combination of the forward + reverse primer pair and forward + reverse index pair</b>. Because of the library structure, a forward or reverse index may be observed next to either primer orientation; the software therefore evaluates the primer pair and index pair as combinations rather than requiring a particular index to be attached to a particular primer end.</p>
-
-<h3>3. Select the Primer TSV File</h3>
-<p>The <b>Primer TSV</b> defines primer names and their nucleotide sequences.</p>
-<p><b>The file must be tab-separated (TSV) and must not contain a header.</b> Comma-separated CSV input is not accepted for this file. Each non-empty line must contain exactly four columns in this order:</p>
-<ol>
-<li>forward primer name</li>
-<li>forward primer sequence</li>
-<li>reverse primer name</li>
-<li>reverse primer sequence</li>
-</ol>
-
-<pre>Bac_27F	AGGTTCATTTGGCTCAG	Bac_1492R	GACCTTGTTCGACTT</pre>
-
-<h3>4. Set Target Reads</h3>
-<p>Specify the desired number of detected reads per sample. This value is used to determine sample status and calculate ETA.</p>
-
-<h3>5. Set Minutes per FASTQ File</h3>
-<p>Enter the approximate amount of sequencing time represented by each FASTQ file. The value is used to estimate the average detected-read accumulation rate and ETA, and also sets the monitoring interval.</p>
-
-<h3>6. Start Monitoring</h3>
-<p>Press <b>Run monitoring</b>. The program analyses the FASTQ files currently present in the selected directory and produces read counts, sample status, average detected-read rate and ETA. Reports refresh automatically after each monitoring cycle. Stop monitoring to end the session. Restarting recalculates all statistics from the original FASTQ files; no checkpoints are retained.</p>
-
-<h2>Monitoring Multiple Flow Cells</h2>
-<p>Use <b>Add flow cell</b> to create a separate tab for each sequencing run. Configure its FASTQ directory, Index TSV, Primer TSV, target reads and minutes per file independently. Start monitoring in each tab. Switching tabs does not interrupt other running sessions. Rename or reorder tabs as needed; stop a session before removing its tab. Stop all ends all active sessions. The trial graphical interface permits one active flow cell; a commercial licence permits parallel monitoring.</p>
-<p>Use separate input and output paths for each flow cell. The monitor does not control MinKNOW or stop sequencing hardware. Reaching a target does not stop monitoring.</p>
-<h2>Reading the Dashboard</h2>
-<p>The dashboard displays total reads, assigned percentage, completed samples and overall ETA. Sample rows show detected reads, target status (OK or LOW), raw read length distributions, ETA and whether the sample is ignored for overall ETA. Read-length charts describe uniquely assigned original reads. Column widths adapt to content and window size. ETA is estimated from cumulative detected reads divided by the estimated sequencing minutes (processed chunks × minutes per file); overall ETA is the longest ETA among non-ignored samples. A sample with zero detected reads has an unknown ETA. Ignored samples are still counted and exported.</p>
-<h2>Demultiplexed FASTQ Export (Commercial Licence)</h2>
-<p>Demultiplexing is an optional paid capability requiring full index detection and demux export permissions. Enable demultiplexing and select a dedicated output directory. Monitoring remains exact-match; demultiplexing reuses validated unique exact assignments and otherwise uses primer-first Edlib alignment, Hamming-only index matching, Phred-based evidence and learned structural profiles. The default primer edit allowance is 15% of primer length rounded up, with a minimum of two edits; candidate evidence requirements still apply. A unique exact shortcut may differ from exhaustive scoring. Relative confidence is conditional on discovered candidates and is not a guarantee of biological identity.</p>
-<p><b>Trim reads (remove primers)</b> is unchecked by default. With trimming disabled, assigned reads retain their original sequence, quality scores, header, separator and orientation. With trimming enabled, both primers and all external flanking sequences (indices, spacers and adapters) are removed, retaining the sequence between the detected primer boundaries. Trimmed inserts are automatically normalized to forward-primer-to-reverse-primer orientation; quality scores are sliced and reversed together with the sequence when required. Approximate alignment can introduce boundary errors.</p>
-<p>Ambiguous and unassigned reads are always exported unchanged. If an assigned read cannot be trimmed safely, it remains assigned and its original record is saved separately as <code>trim_failed.fastq.gz</code> in its sample directory. Trimming does not change sample classification, pooling counts or ETA.</p>
-<p>For command-line use, add <code>--demux-dir /path/to/output</code>. Add <code>--demux-trim</code> only if primer removal and orientation normalization are desired. The old <code>--demux-unassigned</code> flag is accepted for compatibility but is no longer necessary.</p>
-<pre>output/
-  Sample_A/reads.fastq.gz
-  Sample_A/trim_failed.fastq.gz (only if trimming fails)
-  Sample_B/reads.fastq.gz
-  ambiguous/reads.fastq.gz
-  unassigned/reads.fastq.gz
-  demux_statistics.csv</pre>
-<p>Statistics are updated atomically after each chunk and graceful shutdown, including zero-count samples, assigned, ambiguous, unassigned and total counts and percentages. TRIM_FAILED_ASSIGNED is a subset of assigned reads, not an additional category. Demultiplexing statistics are independent of exact monitoring statistics.</p>
-<p>Choose a dedicated output directory outside the input directory, with no overlap between them. Each flow cell needs its own output directory. Files are compressed with gzip and closed after each input chunk. Directories with no reads may remain empty. Unsafe filename characters are replaced with underscores; conflicting or reserved names are rejected.</p>
-<p><b>Restart warning:</b> restarting monitoring with demultiplexing enabled removes previously managed FASTQ outputs and regenerates them in the same directory from all original inputs using the selected trimming setting. There are no timestamped runs or checkpoints. Preserve desired previous results elsewhere before restarting. A hidden ownership manifest records managed output paths and trimming mode; do not edit or delete it. Existing unmanaged FASTQ outputs are not overwritten. Other files are not deleted.</p>
-<p>Wait for monitoring to stop cleanly before using final files. An interrupted write or disk error can leave incomplete output; restart to regenerate it. Check disk space and validate results before downstream analysis.</p>
-<h2>How Primer Detection Works</h2>
-<p>Primer detection is intentionally optimized for speed. Primer definitions may contain standard IUPAC-degenerate bases; these are expanded into concrete sequence variants up to the configured <b>Maximum Primer Variants</b> limit.</p>
-<p><b>After IUPAC expansion, primer matching is exact.</b> The monitoring branch does not perform mismatch-tolerant, insertion/deletion-tolerant or edit-distance primer alignment. The paid demultiplexing fallback does. An ONT read containing a sequencing error inside the primer sequence may therefore not be detected even when the underlying molecule belongs to the expected sample.</p>
-<p>For this reason, the read counts reported by ONT Pooling Monitor are <b>detected-read counts</b> under the configured recognition rules and may be lower than the true number of molecules/reads belonging to a sample. The software is intended as a rapid monitoring and decision-support tool and does not guarantee complete detection, exact quantification, or error-free sample classification. Results should be interpreted together with the sequencing workflow and appropriate downstream quality-control analysis.</p>
-
-<h2>Trial Version</h2>
-<p>The trial version is intended for evaluation of the basic monitoring workflow.</p>
-<ul>
-<li>30-day trial period</li>
-<li>Detection limited to the first 20 unique index sequences defined by the Index TSV</li>
-<li>Basic monitoring and ETA calculation</li>
-<li>No CSV or demultiplexed FASTQ export</li>
-<li>One active flow cell in the graphical interface</li>
-<li>No advanced detection controls</li>
-<li>No unexpected-index detection</li>
-</ul>
-
-<h2>Activating a Commercial Licence</h2>
-<p>Commercial licences are bound to the computer on which ONT Pooling Monitor is used. The application generates the Machine ID automatically from stable system/hardware identifiers available on that computer.</p>
-
-<h3>1. Open the Licence Window</h3>
-<p>Click <b>Licence</b>. The software displays the Machine ID of the current computer automatically.</p>
-
-<h3>2. Create an Activation Request</h3>
-<p>Click <b>Save Activation Request</b>. The software creates a file such as:</p>
-<pre>ONT-Pooling-Monitor.activation</pre>
-<p>Send this file according to the purchasing instructions provided by SEQme.</p>
-
-<h3>3. Import the Licence</h3>
-<p>After licence generation, you will receive a file with the extension:</p>
-<pre>.seqmelic</pre>
-<p>Open the <b>Licence</b> window, click <b>Import Licence</b>, and select the supplied licence file. After successful verification, licensed features are enabled immediately.</p>
-<p>A licence is machine-bound. Hardware replacement or major system changes may change the Machine ID and require a replacement/reissued licence.</p>
-
-<h2>Licensed Features</h2>
-<p>The following functions are available only after activation of a valid commercial licence. Paid capabilities are also verified by the backend; disabling a graphical control is not the only enforcement mechanism.</p>
-
-<h3>Full Index Detection</h3>
-<p>The licensed version is not restricted by the trial index limit. All expected index sequences present in the Index TSV can be used for sample detection.</p>
-
-<h3>Save Results to CSV</h3>
-<p><b>This feature is available only with an activated commercial licence.</b></p>
-<p>Use <b>Results CSV</b> and <b>Save as</b> to select the output file. The suggested filename is:</p>
-<pre>pooling_monitor_results.csv</pre>
-<p>The CSV contains:</p>
-<ul>
-<li>sample</li>
-<li>reads</li>
-<li>status</li>
-<li>ignored_for_ETA</li>
-<li>avg_rate_per_min</li>
-<li>ETA_avg</li>
-</ul>
-<p>The file is updated when reports are produced during that execution . Trial mode does not allow the backend to create this CSV.</p>
-
-<h2>Licensed Advanced Settings</h2>
-<p>Default values are intended for typical use. Change these settings only when required by the library structure or workflow.</p>
-
-<h3>Sequence Window</h3>
-<p><b>Default: 250</b></p>
-<p>Number of bases examined from each end of a read for primer and index detection.</p>
-
-<h3>Maximum Index Distance</h3>
-<p><b>Default: 80</b></p>
-<p>Maximum sequence distance between a detected primer and an associated index.</p>
-
-<h3>Maximum Primer Variants</h3>
-<p><b>Default: 4096</b></p>
-<p>Maximum number of concrete primer sequences generated from IUPAC-degenerate primer definitions. This setting controls IUPAC expansion only; it does <b>not</b> introduce mismatch-tolerant primer searching.</p>
-
-<h3>Report Every Reads</h3>
-<p><b>Default: 10000</b></p>
-<p>Legacy compatibility parameter; continuous monitoring reports are generated after each monitoring cycle, not after a specified read count.</p>
-
-<h3>Ignore Samples for ETA</h3>
-<p>This field accepts a regular expression identifying samples that should be excluded from the overall ETA calculation while still being counted and displayed.</p>
-<p>For example:</p>
-<pre>_NK|NK</pre>
-<p>matches sample names containing <b>_NK</b> or <b>NK</b>. This is useful for negative controls that should not determine when the sequencing run has reached the target.</p>
-<p>To match only names ending in these strings, use:</p>
-<pre>_NK$|NK$</pre>
-<p>To match only names begining in these strings, use:</p>
-<pre>^_NK|^NK</pre>
-
-<h2>Detection of Unexpected Barcode/Index Sequences</h2>
-<p><b>This feature is available only with an activated commercial licence.</b></p>
-<p>Unexpected-index detection identifies known barcode/index sequences that are present under the same primer/index recognition conditions used for normal sample detection but are <b>not expected anywhere in the current run</b>.</p>
-
-<p>This can help flag possible:</p>
-<ul>
-<li>wrong barcode/index usage during library preparation</li>
-<li>pipetting mistakes</li>
-<li>sample or library mix-ups</li>
-<li>carry-over or cross-contamination involving another known index</li>
-<li>unexpected barcode usage in large multiplexed runs</li>
-</ul>
-
-<h3>Required Inputs</h3>
-<p>This function uses two index-related inputs:</p>
-<ol>
-<li><b>Index TSV</b> – the samples and index combinations expected in the current run.</li>
-<li><b>Index Catalogue TSV</b> – the broader catalogue of known index/barcode sequences that may exist.</li>
-</ol>
-<p>The software automatically derives unexpected candidates as:</p>
-<pre>indices in the catalogue - indices expected anywhere in the current Index TSV</pre>
-
-<h3>Index Catalogue Format</h3>
-<p>The catalogue accepts following format:</p>
-<li>Two-column TSV without a header: <b>index_name&lt;TAB&gt;index_sequence</b></li>
-</ul>
-
-<p>Recommended two-column example:</p>
-<pre>IDX01	ATACATCACA
-IDX02	TCTCCATTGA
-IDX03	CGTATGACAA
-IDX04	AGTTCAGTCA
-IDX37	AACCGGTATA</pre>
-
-<p>The catalogue should normally contain both the indices used in the current run and other known indices whose unexpected presence you want to detect. Expected index sequences missing from the catalogue are still included in the detector.</p>
-
-<h3>Detection Conditions</h3>
-<p><b>Expected and unexpected indices use the same low-level sequence-recognition conditions.</b></p>
-<p>The software first performs normal primer + index calling at both read ends. Unexpected-index evidence is considered only when:</p>
-<ul>
-<li>the left end produces a valid primer + index call,</li>
-<li>the right end produces a valid primer + index call, and</li>
-<li>the detected forward/reverse primer combination is one used by the current run.</li>
-</ul>
-<p>Only after these conditions are satisfied does the software classify detected indices as expected or unexpected according to the current Index TSV and Index Catalogue.</p>
-
-<h3>Example</h3>
-<p>If the current run expects:</p>
-<pre>Sample_A	Bac_27F	Bac_1492R	ATACATCACA	TCTCCATTGA</pre>
-<p>then a read containing the required Bac_27F + Bac_1492R primer pair and IDX01 + IDX02 index pair is consistent with the expected sample, irrespective of which of the two valid index sequences is physically adjacent to a particular primer orientation in the read.</p>
-<p>If the catalogue also contains IDX37 and a read satisfies the same two-ended primer/index calling requirements but contains IDX37 together with IDX02, IDX37 can be reported as unexpected because IDX37 is known to the catalogue but absent from the expected index set for that run.</p>
-
-<h3>Unexpected-Index Context Reporting</h3>
-<p>The licensed version reports not only the unexpected index itself, but also the detection context. Context includes:</p>
-<ul>
-<li>unexpected index label and sequence</li>
-<li>the other index detected on the same read</li>
-<li>the detected primer pair</li>
-<li>number of reads supporting that context</li>
-</ul>
-<p>This can help distinguish, for example, an unexpected IDX37 repeatedly occurring together with IDX02 under the Bac_27F/Bac_1492R primer pair from a different unexpected-index context.</p>
-
-<h3>Top Unexpected Indices</h3>
-<p>This licensed setting controls how many of the most abundant unexpected indices and contexts are shown in the report.</p>
-
-<h3>Unexpected-Index CSV</h3>
-<p>When both <b>CSV export</b> and <b>unexpected-index detection</b> are enabled, the licensed version also writes:</p>
-<pre>pooling_monitor_results_unexpected_indices.csv</pre>
-<p>The file contains:</p>
-<ul>
-<li>unexpected_index_label</li>
-<li>unexpected_index_seq</li>
-<li>paired_index_label</li>
-<li>paired_index_seq</li>
-<li>primer_pair</li>
-<li>reads</li>
-<li>percent_of_total_reads</li>
-</ul>
-
-<h3>Interpretation and Limitations</h3>
-<p>Unexpected-index detection is a quality-control signal. Detection does not by itself prove the cause of an unexpected barcode/index.</p>
-<p>An index that is already legitimately expected elsewhere in the same run is not classified as unexpected simply because it appears in another biological sample. The feature is designed primarily to detect known catalogue indices that are absent from the expected index set for the run.</p>
-<p>As with normal sample detection, exact primer matching can cause some valid molecules to remain undetected when sequencing errors affect the primer sequence. Unexpected-index counts should therefore be interpreted as detected evidence, not as an exhaustive measurement of all unexpected molecules.</p>
 
 <h2>Trial and Licensed Feature Summary</h2>
 <table border="1" cellspacing="0" cellpadding="6">
@@ -283,10 +46,190 @@ IDX37	AACCGGTATA</pre>
 <tr><td>Unexpected-index context CSV report</td><td>No</td><td>Yes</td></tr>
 </table>
 
+<h2>Activating a Commercial Licence</h2>
+<p>Commercial licences are bound to the computer on which ONT Pooling Monitor is used. The application generates the Machine ID automatically from stable system/hardware identifiers available on that computer.</p>
+<h3>1. Open the Licence Window</h3>
+<p>Click <b>Licence</b>. The software displays the Machine ID of the current computer automatically.</p>
+<h3>2. Create an Activation Request</h3>
+<p>Click <b>Save Activation Request</b>. The software creates a file such as:</p>
+<pre>ONT-Pooling-Monitor.activation</pre>
+<p>Send this file to software@seqme.eu along with your name and lenght of purchased period.</p>
+<h3>3. Import the Licence</h3>
+<p>After licence generation, you will receive by email a file with the extension:</p>
+<pre>.seqmelic</pre>
+<p>Open the <b>Licence</b> window, click <b>Import Licence</b>, and select the supplied licence file. After successful verification, licensed features are enabled immediately.</p>
+
+<h2>Starting the Software</h2>
+<p>Start the <b>ONT Pooling Monitor</b> application from the distributed application folder.</p>
+
+<h2>Basic Setup</h2>
+<h3>1. Select the FASTQ Directory</h3>
+<p>Choose the directory containing FASTQ files from the sequencing run. Supported extensions are <b>.fastq</b>, <b>.fastq.gz</b>, <b>.fq</b>, and <b>.fq.gz</b>.</p>
+<p>Monitoring continues automatically. The software checks the selected directory for new FASTQ files and processes each file once per session. An incomplete or corrupt FASTQ stops monitoring; restart after the file is complete.</p>
+<h3>2. Select the Index TSV File</h3>
+<p>The <b>Index TSV</b> defines the samples and the primer/index combinations expected in the current run.</p>
+<p><b>The file must be tab-separated (TSV) and must not contain a header:</b></p>
+<pre>sample name  forward primer name  reverse primer name  forward index sequence  reverse index sequence</pre>
+<pre>S144	        Bac_27F	             Bac_1492R	          ATACATCACA	             TCTCCATTGA</pre>
+<h3>3. Select the Primer TSV File</h3>
+<p>The <b>Primer TSV</b> defines primer names and their nucleotide sequences.</p>
+<p><b>The file must be tab-separated (TSV) and must not contain a header:</b></p>
+<pre>forward primer name  forward primer sequence  reverse primer name  reverse primer sequence</pre>
+<pre>Bac_27F	            AGGTTCATTTGGCTCAG	       Bac_1492R	          GACCTTGTTCGACTT</pre>
+<h3>4. Set Target Reads</h3>
+<p>Specify the desired number of detected reads per sample. This value is used to determine sample status and calculate ETA.</p>
+<h3>5. Set Minutes per FASTQ File</h3>
+<p>Enter the basecaller interval, during which new FASTQ file is written. The value is used to estimate the average detected-read accumulation rate and ETA, and also sets the monitoring interval.</p>
+<h3>6. Start Monitoring</h3>
+<p>Press <b>Run monitoring</b>. The program analyses the FASTQ files currently present in the selected directory and produces read counts, sample status, average detected-read rate and ETA. Reports refresh automatically after each monitoring cycle. Stop monitoring to end the session. Restarting recalculates all statistics from the original FASTQ files.</p>
+
+<h2>Monitoring Multiple Flow Cells</h2>
+<p>Use <b>Add flow cell</b> to create a separate tab for each parallel sequencing run. Configure its FASTQ directory, Index TSV, Primer TSV, target reads and minutes per file independently. Start monitoring in each tab. Switching tabs does not interrupt other running sessions. Rename or reorder tabs as needed; stop a session before removing its tab. Stop all ends all active sessions. The trial graphical interface permits one active flow cell; a commercial licence permits parallel monitoring.</p>
+<p>Use separate input and output paths for each flow cell. Reaching a target does not stop monitoring.</p>
+
+<h2>Reading the Dashboard</h2>
+<p>The dashboard displays total reads, assigned percentage, completed samples and overall ETA. Sample rows show detected reads, target status (OK or LOW), raw read length distributions, ETA and whether the sample is ignored for overall ETA. Read-length charts describe uniquely assigned original reads. Column widths adapt to content and window size. ETA is estimated from cumulative detected reads divided by the estimated sequencing minutes (processed chunks × minutes per file); overall ETA is the longest ETA among non-ignored samples. A sample with zero detected reads has an unknown ETA. Ignored samples are still counted and exported.</p>
+
+<h3>Save Results to CSV</h3>
+<p><b>This feature is available only with an activated commercial licence.</b></p>
+<p>Use <b>Results CSV</b> and <b>Save as</b> to select the output file. The suggested filename is:</p>
+<pre>pooling_monitor_results.csv</pre>
+<p>The CSV contains:</p>
+<ul>
+<li>sample</li>
+<li>reads</li>
+<li>status</li>
+<li>ignored_for_ETA</li>
+<li>avg_rate_per_min</li>
+<li>ETA_avg</li>
+</ul>
+<p>The file is updated when reports are produced during that execution.</p>
+
+<h3>Ignore Samples for ETA</h3>
+<p>This field accepts a regular expression identifying samples that should be excluded from the overall ETA calculation while still being counted and displayed.</p>
+<p>For example:</p>
+<pre>_NK|NK</pre>
+<p>matches sample names containing <b>_NK</b> or <b>NK</b>. This is useful for negative controls that should not determine when the sequencing run has reached the target.</p>
+<p>To match only names ending in these strings, use:</p>
+<pre>_NK$|NK$</pre>
+<p>To match only names begining in these strings, use:</p>
+<pre>^_NK|^NK</pre>
+
+<h2>Detection of Unexpected Barcode/Index Sequences</h2>
+<p><b>This feature is available only with an activated commercial licence.</b></p>
+<p>Unexpected-index detection identifies known barcode/index sequences that are present under the same primer/index recognition conditions used for normal sample detection but are <b>not expected anywhere in the current run</b>.</p>
+
+<p>This can help flag possible:</p>
+<ul>
+<li>wrong barcode/index usage during library preparation</li>
+<li>pipetting mistakes</li>
+<li>sample or library mix-ups</li>
+<li>carry-over from previous run on the same flow cell</li>
+<li>unexpected barcode usage in large multiplexed runs</li>
+</ul>
+<p>Unexpected indexes TSV</b> accepts two-column TSV without a header:</p>
+<pre>index_name  index_sequence</pre>
+<pre>IDX01	     ATACATCACA</pre>
+
+<h3>Detection Conditions</h3>
+<p><b>Expected and unexpected indices use the same low-level sequence-recognition conditions.</b></p>
+<p>The software first performs normal primer + index calling at both read ends. Unexpected-index evidence is considered only when:</p>
+<ul>
+<li>the left end produces a valid primer + index call,</li>
+<li>the right end produces a valid primer + index call, and</li>
+<li>the detected forward/reverse primer combination is one used by the current run.</li>
+</ul>
+<p>Only after these conditions are satisfied does the software classify detected indices as expected or unexpected according to the current Index TSV and Unexpected indexes TSV.</p>
+
+<h3>Unexpected-Index Context Reporting</h3>
+<p>The licensed version reports not only the unexpected index itself, but also the detection context. Context includes:</p>
+<ul>
+<li>unexpected index label and sequence</li>
+<li>the other index detected on the same read</li>
+<li>the detected primer pair</li>
+<li>number of reads supporting that context</li>
+</ul>
+<p>This can help distinguish, for example, an unexpected IDX37 repeatedly occurring together with expected IDX02 under the Bac_27F/Bac_1492R primer pair from a different unexpected-index context.</p>
+
+<h3>Top Unexpected Indices</h3>
+<p>This licensed setting controls how many of the most abundant unexpected indices and contexts are shown in the report.</p>
+
+<h3>Unexpected-Index CSV</h3>
+<p>When both <b>CSV export</b> and <b>unexpected-index detection</b> are enabled, the licensed version also writes:</p>
+<pre>pooling_monitor_results_unexpected_indices.csv</pre>
+<p>The file contains:</p>
+<ul>
+<li>unexpected_index_label</li>
+<li>unexpected_index_seq</li>
+<li>paired_index_label</li>
+<li>paired_index_seq</li>
+<li>primer_pair</li>
+<li>reads</li>
+<li>percent_of_total_reads</li>
+</ul>
+
+<h2>Demultiplexed FASTQ Export (licensed)</h2>
+<p>Enable demultiplexing and select a dedicated output directory, different for each flow cell.</p>
+
+<p><b>Trim reads (remove primers)</b> is unchecked by default. With trimming disabled, assigned reads retain their original sequence, quality scores, header, separator and orientation. With trimming enabled, both primers and all external flanking sequences (indices, spacers and adapters) are removed, retaining the insert sequence between the detected primer boundaries. Trimmed inserts are automatically normalized to forward-primer orientation.</p>
+<p>Ambiguous and unassigned reads are always exported unchanged. If an assigned read cannot be trimmed safely, it remains assigned and its original record is saved separately as <code>trim_failed.fastq.gz</code> in its sample directory. Trimming does not change sample classification, pooling counts or ETA.</p>
+<pre>output/
+  Sample_A/reads.fastq.gz
+  Sample_A/trim_failed.fastq.gz (only if trimming fails)
+  Sample_B/reads.fastq.gz
+  ambiguous/reads.fastq.gz
+  unassigned/reads.fastq.gz
+  demux_statistics.csv</pre>
+<p>Demultiplexing statistics are independent of monitoring statistics.</p>
+<p><b>Restart warning:</b> restarting monitoring with demultiplexing enabled removes previously managed FASTQ outputs and regenerates them in the same directory from all original inputs using the selected trimming setting. Wait for monitoring to stop cleanly before using final files. An interrupted write or disk error can leave incomplete output; restart to regenerate it.</p>
+
+<h3>What demultiplexing does to each read</h3>
+<p>Both modes use the same sample classification. The following diagrams use the notation defined in the primer/index design section. Only the output transformation changes.</p>
+<p><b>Original forward-oriented read</b></p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IF</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SF</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SR)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IR)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table><p><b>Trim reads unchecked:</b> move the original FASTQ record into its assigned sample file; all bases and qualities remain unchanged.</p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IF</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SF</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SR)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IR)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table><p><b>Trim reads checked:</b> remove both detected primers and everything outside them; retain the biological insert.</p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td>3′</td></tr></table><p><b>Original reverse-oriented read</b></p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IR</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SR</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PR</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>rc(Insert)</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PF)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SF)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IF)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table><p><b>Trim reads unchecked:</b> retain the original reverse-oriented sequence and quality order.</p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IR</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SR</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PR</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>rc(Insert)</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PF)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SF)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IF)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table><p><b>Trim reads checked:</b> extract the insert, reverse-complement it and reverse its corresponding quality string.</p><table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td>3′</td></tr></table><p>Ambiguous and unassigned records are always written unchanged to their respective directories. Assigned records that cannot be safely trimmed are preserved separately in their sample's <code>trim_failed.fastq.gz</code>. No quality filtering is performed by this option; downstream quality control remains necessary.</p>
+
+<h2>Designing Primers and Indices for Reliable Detection</h2>
+<p>The software is designed for full-length amplicon FASTQ reads containing two recognizable gene-specific primers and two known inline indices. Good library design improves both the sensitivity of exact monitoring and the reliability of error-tolerant demultiplexing. The recommendations below are design guidance, not additional mandatory input restrictions.</p>
+<h3>Primer and index design recommendations</h3>
+<ul>
+<li><b>Use distinct, specific gene primers.</b> Use biologically appropriate primer lengths and specificity (often about 18–30 nt), avoid unnecessarily short recognition sequences, and minimize unintended primer matches, primer dimers and secondary structures. Forward and reverse primers should be distinguishable even when reverse-complemented.</li>
+<li><b>Use unique primer names.</b> Do not reuse a name for a different sequence. List gene-specific primer sequences in the Primer TSV in their synthesized 5′ to 3′ orientation, without index or universal-tail sequences. Use standard IUPAC symbols when degeneracy is necessary; excessive degeneracy increases the number of possible matches and computational cost.</li>
+<li><b>Choose well-separated indices.</b> Use indices preferably with consistent lengths within a barcode set. Lengths such as 10–16 nt are examples, not software requirements. Prefer at least three substitutions between distinct equal-length indices, including comparisons to reverse complements, and larger distances where practical. A minimum Hamming distance of three can distinguish a single substitution by nearest-neighbour decoding under ideal conditions; it does not guarantee correct assignment in real reads. Avoid reverse-complement aliases, palindromes, long homopolymers and indices that occur in constant tails or other indices. For mixed lengths, also check substring matches.</li>
+<li><b>Design distinguishable complete sample signatures.</b> Combinatorial reuse of individual indices is allowed, but no two samples should have the same unordered primer pair and unordered index pair. Merely swapping the two indices between otherwise identical samples does not create distinguishable signatures. For samples sharing one index and the same primer pair, the remaining indices should be particularly well separated. Check reverse-complement equivalences as well.</li>
+<li><b>Keep indices outside the gene primers, close to them and to the read ends.</b> Directly adjacent indices are suitable. Fixed universal tails or spacers are also suitable. Prefer reproducible spacer lengths and sequences for each library design; equal forward and reverse gaps are convenient but not required. Avoid unnecessary long or randomly variable gaps.</li>
+</ul>
+
+<h3>Examples of supported molecular structures</h3>
+<p>Diagrams show a single sequenced strand in the 5′ to 3′ direction, not a double-stranded PCR molecule. Blocks are schematic and not to scale. <b>A</b> = optional external adapter/flanking sequence; <b>IF/IR</b> = forward/reverse index; <b>SF/SR</b> = optional spacer or universal tail; <b>PF/PR</b> = forward/reverse gene primer; <b>rc(X)</b> = reverse complement of X. Adapter blocks may differ between ends. The index orientation shown is illustrative; the software searches supplied indices and their reverse complements.</p>
+<p><b>1. Direct inline dual indexing:</b> indices immediately outside the gene primers.</p>
+<table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IF</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IR)</b></font></td><td>3′</td></tr></table>
+<p><b>2. Two-step PCR or tailed primers:</b> optional outer adapters and fixed intervening tails (for example, 22 nt on each side).</p>
+<table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IF</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SF</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SR)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IR)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table>
+<p><b>3. Asymmetric fixed tails:</b> unequal designed spacer lengths are allowed (for example, 20 nt and 25 nt), provided the identifying regions fit the search windows.</p>
+<table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IF</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>20 nt</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>25 nt</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IR)</b></font></td><td>3′</td></tr></table>
+<p><b>4. Reverse-oriented read:</b> the same molecule sequenced from the other end.</p>
+<table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IR</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>SR</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PR</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>rc(Insert)</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PF)</b></font></td><td bgcolor="#F5E7C8" align="center" width="9%"><font color="#24352D"><b>rc(SF)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IF)</b></font></td><td bgcolor="#E6E9ED" align="center" width="9%"><font color="#24352D"><b>A</b></font></td><td>3′</td></tr></table>
+<p><b>5. Swapped index–primer association:</b> the expected two indices may occur next to the opposite primer ends. This is supported, but swapping alone must not be used to encode two different samples.</p>
+<table cellspacing="2" cellpadding="5" border="0" width="100%"><tr><td>5′</td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>IR</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>PF</b></font></td><td bgcolor="#CDEDE7" align="center" width="30%"><font color="#24352D"><b>Insert</b></font></td><td bgcolor="#E2EDC8" align="center" width="9%"><font color="#24352D"><b>rc(PR)</b></font></td><td bgcolor="#DCEBFA" align="center" width="9%"><font color="#24352D"><b>rc(IF)</b></font></td><td>3′</td></tr></table>
+<p><b>6. Reused indices and multiple primer pairs:</b> combinatorial indexing and multiplexed gene targets are supported if the complete signatures remain distinguishable. For example:</p>
+<table border="1" cellspacing="0" cellpadding="5"><tr><th>Sample</th><th>Primer pair</th><th>Index pair</th></tr><tr><td>Sample A</td><td>PF1 + PR1</td><td>I1 + I2</td></tr><tr><td>Sample B</td><td>PF1 + PR1</td><td>I1 + I3</td></tr><tr><td>Sample C</td><td>PF2 + PR2</td><td>I1 + I2</td></tr></table>
+<p><b>Not intended for:</b> single-index-only reads, reads missing a required primer or index, indices located only inside the insert, separately sequenced index reads (e.g. standard Illumina I1/I2 files), or reads with identifying regions removed upstream. Repeated or overlapping recognition sequences, concatemers and chimeras can lead to ambiguity or incorrect assignment; the software is not a dedicated chimera detector.</p>
+
+<h2>Trial Version</h2>
+<p>The trial version is intended for evaluation of the basic monitoring workflow.</p>
+<ul>
+<li>30-day trial period</li>
+<li>Detection limited to the first 20 unique index sequences defined by the Index TSV</li>
+<li>Basic monitoring and ETA calculation</li>
+<li>No CSV or demultiplexed FASTQ export</li>
+<li>One active flow cell in the graphical interface</li>
+<li>No demultiplexing</li>
+<li>No unexpected-index detection</li>
+</ul>
+
 <h2>Important General Limitations</h2>
 <ul>
 <li>ONT Pooling Monitor is a rapid monitoring tool and does not replace validated downstream bioinformatics analysis or laboratory quality-control procedures.</li>
-<li>Primer matching is exact after IUPAC expansion; sequencing errors in primer regions can reduce detected-read counts, thus reported read counts estimates are conservative.</li>
+<li>Primer detection is intentionally optimized for speed. Primer definitions may contain standard IUPAC-degenerate bases.The monitoring branch does not perform edit-tolerant primer alignment. The licensed demultiplexing does. An ONT read containing a sequencing error inside the primer or index sequence may therefore not be detected by monitor even when the underlying molecule belongs to the expected sample, but is detected by demultiplexer. For this reason, the read counts reported by monitor are <b>detected-read counts</b> may be lower than the true number of molecules/reads belonging to a sample. The software is intended as a rapid monitoring and decision-support tool and does not guarantee complete detection, exact quantification, or error-free sample classification.</li>
 <li>ETA values are estimates derived from detected reads and the configured minutes-per-FASTQ value; actual sequencing performance can change during a run.</li>
 <li>The software does not guarantee detection of every valid or invalid molecule, contamination event, barcode error, or sample mix-up.</li>
 </ul>
@@ -299,4 +242,3 @@ IDX37	AACCGGTATA</pre>
 <p>If you would like to purchase a commercial licence of ONT Pooling Monitor or have licensing questions, please contact:</p>
 <p><b>SEQme s.r.o.</b><br>
 Email: <a href="mailto:software@seqme.eu">software@seqme.eu</a></p>
-
