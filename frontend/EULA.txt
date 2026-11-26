@@ -1,0 +1,310 @@
+ONT Pooling Monitor
+End User Licence Agreement (EULA)
+Effective Date: 1 September 2026
+IMPORTANT — PLEASE READ CAREFULLY BEFORE INSTALLING OR USING THE SOFTWARE
+This End User Licence Agreement (“Agreement”) is a legally binding agreement between the individual or legal entity using the Software (“Licensee”) and SEQme s.r.o. (“Company”) governing the use of ONT Pooling Monitor (“Software”).
+By expressly accepting this Agreement, installing, activating or using the Software, the Licensee confirms that the Licensee has read and understood this Agreement and agrees to be bound by it.
+A person accepting this Agreement on behalf of a legal entity represents that they are authorised to bind that entity.
+If the Licensee does not agree to this Agreement, the Licensee must not install, activate or use the Software.
+
+1. Definitions
+Author means Lucia Žifčáková, PhD.
+Company means SEQme s.r.o.
+Commercial Licence means a paid, time-limited licence permitting professional research and laboratory use of the Software in accordance with this Agreement.
+Demo Licence means a limited licence provided solely for testing and evaluation.
+Designated Computer means the physical or virtual computer identified by the applicable licence file or associated machine identifier.
+Documentation means user manuals, instructions, release notes and other documentation supplied by the Company for use with the Software.
+Licensee means the individual or legal entity to whom the Software is licensed.
+Licence File means a digitally signed file or other activation credential issued by the Company defining the applicable licence type, Designated Computer, permitted use and validity period.
+Software means ONT Pooling Monitor, including its proprietary executable components, Documentation, updates, Licence Files and related materials supplied by the Company. Third-party software components remain governed by their respective licences.
+Subscription means the time-limited contractual entitlement to use the Software during the period specified in the applicable order, invoice or Licence File.
+
+2. Authorship, economic rights and intellectual property
+The Software is an author’s work within the meaning of Act No. 121/2000 Coll., the Czech Copyright Act, as amended.
+Lucia Žifčáková, PhD. is the author of the Software. 
+To the extent that the Software constitutes an employee work under applicable Czech copyright law, SEQme s.r.o. exercises the author’s economic rights in its own name and for its own account and is entitled to license, distribute, modify and commercially exploit the Software.
+The Software is licensed, not sold.
+The Software and its proprietary components are protected by copyright law, trade-secret protection and other applicable intellectual-property laws.
+The Author’s personal rights of authorship remain unaffected. Except for the limited licence expressly granted under this Agreement, the Licensee acquires no economic rights, ownership interest or other proprietary rights in the Software.
+All rights not expressly granted under this Agreement are reserved.
+Third-party software components incorporated into or distributed with the Software remain the property of their respective rights holders and are governed by their applicable licences.
+
+3. Licence grant
+Subject to payment of the applicable fees and continued compliance with this Agreement, the Company grants the Licensee a limited, non-exclusive and non-transferable right to install and use the Software during the applicable Subscription period.
+Unless otherwise agreed in writing:
+    1. each Commercial Licence is valid for one Designated Computer;
+    2. the Software may be used only by the licensed individual or by authorised personnel of the licensed organisation;
+    3. the licence may not be transferred to another computer, person or organisation without the Company’s prior written approval;
+    4. the licence is valid only during the period specified in the applicable Licence File;
+    5. installation or access on a server, shared workstation, remote-desktop environment, virtualisation platform or cloud infrastructure does not permit use by additional users or devices unless expressly authorised by the purchased licence; and
+    6. no right is granted to provide access to the Software as a hosted service, bureau service, shared service or software-as-a-service offering.
+The Subscription grants only a right to use the Software. It does not transfer ownership of the Software or any economic copyright rights.
+
+4. Licence types
+4.1 Evaluation or Demo License
+A Demo Licence is provided solely for internal evaluation and testing.
+The Demo Licence may contain time, functionality, performance, capacity, reporting or other technical limitations.
+Unless the Company expressly authorises otherwise in writing, the Demo Licence may not be used:
+    1. for routine production work;
+    2. to provide paid or unpaid services to third parties;
+    3. for customer sample processing;
+    4. as part of a commercial workflow; or
+    5. for clinical, diagnostic or regulated purposes.
+4.2 Commercial License
+A Commercial Licence cis a paid Subscription intended for professional research and laboratory use in accordance with this Agreement.
+Unless otherwise agreed in writing, each Commercial Licence is node-locked to one Designated Computer.
+4.3 Other licence types
+The Company may offer institutional, enterprise, floating, multi-device or other licence types under separate written terms.
+Where a written quotation, order form or separately executed agreement expressly modifies this Agreement, that document shall prevail to the extent of the stated modification.
+
+5. Subscription, invoices and fees
+The Software is licensed on a Subscription basis unless otherwise agreed in writing.
+The Licensee shall pay the fees and applicable taxes stated in the Company’s invoice, quotation or order confirmation.
+Unless otherwise stated on the invoice or agreed in writing, invoices are payable within sixty (60) days from the invoice date.
+Failure to pay an invoice within the agreed payment period constitutes a material breach of this Agreement.
+Where payment is overdue, and subject to applicable mandatory law, the Company may:
+    1. suspend the Licensee’s entitlement to use the Software;
+    2. withhold a new or renewed Licence File;
+    3. disable access upon expiry of the current Licence File;
+    4. decline to provide updates or support;
+    5. decline to renew the Subscription; or
+    6. terminate the Agreement after giving any notice required by applicable law.
+The Company may also claim statutory default interest, reasonable recovery costs and any other remedies available under applicable law.
+Unless mandatory applicable law provides otherwise, fees already paid are non-refundable.
+Suspension or termination does not release the Licensee from the obligation to pay amounts that became due before suspension or termination.
+
+6. Subscription term and renewal
+The Subscription begins and ends on the dates stated in the applicable order, invoice or Licence File.
+Unless expressly agreed otherwise, the Subscription does not renew automatically.
+Continued use after expiry requires a renewed Subscription or another valid licence issued by the Company.
+Where automatic renewal is offered, its duration, price, cancellation procedure and renewal date must be disclosed separately before purchase.
+
+7. Software updates
+During an active Subscription, the Licensee is entitled to receive those updates, bug fixes and new releases that the Company generally makes available to holders of the relevant licence type.
+The Company may determine the content, timing, availability and technical requirements of updates.
+An update may modify, replace or discontinue features where reasonably necessary for security, compatibility, legal compliance, correction of defects or continued development of the Software.
+Upon expiry or termination of the Subscription:
+    1. the applicable licence expires unless the Licence File expressly provides otherwise;
+    2. no further updates or new releases will be provided;
+    3. entitlement to technical support ends; and
+    4. continued use requires a renewed Subscription or another valid licence issued by the Company.
+Nothing in this section limits statutory rights concerning conformity, defects or updates that cannot lawfully be excluded, particularly where the Licensee is a consumer.
+
+8. Maintenance and technical support
+Technical support is available only during an active Subscription, unless otherwise agreed in writing.
+Support is provided remotely by email, telephone, remote-desktop session or another communication method selected by the Company.
+On-site support is not included unless expressly agreed in writing and may be subject to additional fees and expenses.
+The Company will use reasonable efforts to investigate properly reported issues and provide reasonable assistance. The Company does not guarantee:
+    1. a particular response time;
+    2. a particular resolution time;
+    3. uninterrupted availability of support;
+    4. correction of every reported issue; or
+    5. compatibility with unsupported hardware, operating systems or third-party software.
+The Licensee shall provide information reasonably necessary to investigate the issue and shall first consult the Documentation where appropriate.
+Support may be limited to supported versions of the Software and may require installation of the latest available update.
+
+9. Licence verification
+The Software uses digitally signed Licence Files and local technical information to verify the validity and scope of the licence.
+Licence verification is performed locally on the Designated Computer.
+During offline licence verification, the Software does not transmit licence information, hardware information, usage statistics or other user information to the Company.
+The Licensee acknowledges that the Software may refuse to start, suspend operation or disable functionality where:
+    1. no valid Licence File is available;
+    2. the Licence File has expired;
+    3. the Licence File is corrupted, modified, forged or otherwise invalid;
+    4. the Licence File does not correspond to the Designated Computer;
+    5. the permitted licence scope has been exceeded; or
+    6. licence verification otherwise fails.
+The Licensee shall not alter, forge, reproduce, distribute, replace or circumvent a Licence File or any licence-verification or technological-protection mechanism.
+Nothing in this section limits rights that cannot legally be restricted under applicable mandatory law.
+
+10. Licence restrictions
+Except to the extent expressly permitted by this Agreement, by an applicable third-party licence or by mandatory applicable law, the Licensee shall not:
+    1. copy or reproduce the Software, except for temporary or technically necessary copies made as part of authorised use and any copy that cannot lawfully be prohibited;
+    2. redistribute, publish, sublicense, sell, rent, lease, lend or otherwise provide the Software to a third party;
+    3. transfer the Software, Licence File or licence to another person, organisation or computer;
+    4. modify, adapt, translate or create derivative works from the proprietary parts of the Software;
+    5. reverse engineer, decompile, disassemble or otherwise attempt to derive the source code of the proprietary parts of the Software, except to the extent expressly permitted by mandatory law;
+    6. access or use the Software to develop or assist in developing a substantially similar or competing product through unauthorised copying of protected expression;
+    7. remove, obscure or alter copyright notices, proprietary notices or trademarks;
+    8. remove, disable, defeat or circumvent licence, activation or security mechanisms;
+    9. forge, modify, reproduce, publish or distribute Licence Files or activation information;
+    10. use an unauthorised, counterfeit or improperly obtained Licence File;
+    11. make the Software available through a network, server, virtual desktop, cloud environment or remote-access system to users or devices not covered by the applicable licence;
+    12. provide access to the Software as a hosted, bureau, outsourcing or software-as-a-service offering without written authorisation;
+    13. use the Software outside the purchased licence scope; or
+    14. assist or enable another person to perform any prohibited activity.
+Nothing in this Agreement prohibits observing, studying or testing the functioning of the Software, making a legally permitted backup copy, correcting errors or obtaining information necessary to achieve interoperability where, and only to the extent that, such activity is expressly protected by mandatory applicable law.
+The Licensee may not use information obtained under a statutory exception for purposes exceeding that exception, including creating or marketing a substantially similar program through unlawful copying.
+
+11. Research Use Only
+The Software is intended exclusively for research and laboratory use.
+The Software is not intended or authorised for:
+    1. clinical diagnosis;
+    2. patient management;
+    3. medical decision-making;
+    4. treatment selection;
+    5. regulated in vitro diagnostic use;
+    6. use as a medical device; or
+    7. any other regulated healthcare purpose,
+unless the Company expressly authorises that use in writing and all applicable regulatory requirements have been satisfied.
+The Software has not been validated, certified or placed on the market as a medical device or in vitro diagnostic medical device.
+The Licensee is solely responsible for:
+    1. determining whether the Software is suitable for the intended research workflow;
+    2. validating the Software and its outputs as appropriate;
+    3. maintaining appropriate backups and independent quality-control procedures; and
+    4. complying with applicable laws, laboratory standards, ethical requirements and quality-management procedures.
+Software outputs must not be treated as the sole basis for a clinical, diagnostic or medical decision.
+12. Licensee data
+The Software operates on data selected and supplied by the Licensee.
+As between the parties, the Licensee retains its rights in its input data and results generated from that data, subject to any rights of third parties.
+The Licensee is responsible for:
+    1. having all necessary rights and lawful grounds to process the data;
+    2. ensuring that use of the data complies with confidentiality, data-protection and other applicable requirements;
+    3. verifying the accuracy and suitability of input files; and
+    4. maintaining secure copies and backups of its data.
+Unless otherwise agreed in writing, the Company does not receive, store or process the Licensee’s sequencing data through the offline Software.
+The Company is not responsible for loss or corruption of data caused by unsupported systems, third-party software, hardware failure, malware, misuse, failure to maintain backups or operation outside the Documentation.
+
+13. Third-party software
+The Software incorporates or is distributed with third-party software components governed by their respective licences.
+Copies of the applicable third-party licence texts are included in the LICENSES directory supplied with the Software. Additional acknowledgements may be included in an OPEN_SOURCE_NOTICES file or equivalent documentation.
+The Licensee should review the applicable third-party licences.
+Nothing in this Agreement restricts, modifies or supersedes rights granted under an applicable third-party licence with respect to the corresponding third-party component.
+If a provision of this Agreement conflicts with an applicable third-party licence, the third-party licence shall prevail solely in relation to the relevant third-party component.
+The proprietary components of ONT Pooling Monitor are not licensed under those third-party licences merely because third-party components are incorporated into or distributed with the Software.
+
+14. Trademarks
+ONT Pooling Monitor and any associated Company names, logos or branding may be protected as trademarks, trade names or other commercial designations.
+This Agreement does not grant the Licensee any right to use the Company’s or the Author’s names, marks or branding except as necessary to identify the Software.
+All third-party trademarks, product names and company names remain the property of their respective owners.
+Reference to a third-party product or company does not imply sponsorship, endorsement or affiliation.
+
+15. Feedback
+The Licensee may voluntarily provide suggestions, comments or other feedback concerning the Software.
+Unless otherwise agreed in writing, the Licensee grants the Company a non-exclusive, worldwide, perpetual, irrevocable, royalty-free licence to use, reproduce, modify and incorporate that feedback into the Software or other products and services.
+The Licensee is not required to provide feedback and must not provide information that it does not have the right to disclose.
+
+16. Warranty disclaimer
+TO THE FULLEST EXTENT PERMITTED BY APPLICABLE LAW, THE SOFTWARE, DOCUMENTATION, DEMO VERSIONS, UPDATES AND SUPPORT ARE PROVIDED “AS IS” AND “AS AVAILABLE.”
+The Company and the Author do not provide any express or implied warranty that:
+    1. the Software will meet every requirement of the Licensee;
+    2. operation will be uninterrupted or error-free;
+    3. every defect will be corrected;
+    4. results will be complete, accurate or suitable for a particular scientific conclusion;
+    5. the Software will remain compatible with every operating system, device or third-party product; or
+    6. use of the Software will satisfy any regulatory, accreditation or quality-management requirement.
+To the fullest extent permitted by law, all implied warranties, conditions and representations, including merchantability, satisfactory quality, fitness for a particular purpose and non-infringement, are excluded.
+Nothing in this Agreement excludes, restricts or prejudices statutory rights or remedies that cannot lawfully be excluded, including mandatory rights of consumers and mandatory rights relating to defective or non-conforming digital content.
+
+17. Limitation of liability
+To the fullest extent permitted by applicable law, neither the Author nor the Company shall be liable for indirect, incidental, special, exemplary, punitive or consequential loss or damage arising out of or relating to the Software, including:
+    1. loss of profit, revenue, business or anticipated savings;
+    2. loss, corruption or unauthorised disclosure of data;
+    3. business interruption;
+    4. loss of research time or laboratory capacity;
+    5. loss resulting from incorrect interpretation of Software outputs; or
+    6. loss caused by use of the Software for an unauthorised clinical, diagnostic or regulated purpose.
+To the fullest extent permitted by applicable law, the Company’s total aggregate liability arising out of or relating to the Software or this Agreement shall not exceed the total fees paid by the Licensee for the affected Subscription during the twelve months immediately preceding the event giving rise to liability.
+Where the Subscription period is shorter than twelve months, the liability cap shall not exceed the total fees paid for that Subscription.
+The limitations in this section apply regardless of the legal basis of the claim, including contract, tort, negligence or statutory liability.
+Nothing in this Agreement excludes or limits liability where such exclusion or limitation is prohibited by mandatory applicable law, including liability arising from intentional misconduct or gross negligence.
+The Licensee acknowledges that the fees charged reflect the allocation of risk established by this Agreement.
+
+18. Suspension and termination
+The Company may suspend the licence or associated support where:
+    1. fees are overdue;
+    2. the Company reasonably suspects use outside the licence scope;
+    3. the licence-verification mechanism detects an invalid or altered Licence File;
+    4. continued use creates a material security or legal risk; or
+    5. suspension is reasonably necessary to investigate a suspected material breach.
+Where reasonably practicable, the Company will notify the Licensee of the reason for suspension and provide an opportunity to remedy the issue.
+The Company may terminate this Agreement where the Licensee:
+    1. materially breaches this Agreement and fails to remedy the breach within a reasonable period specified in a written notice;
+    2. commits a material breach that cannot reasonably be remedied;
+    3. intentionally circumvents licence or security mechanisms;
+    4. unlawfully distributes the Software or Licence Files; or
+    5. fails to pay overdue amounts after receiving any notice required by applicable law.
+The Agreement and the applicable licence terminate automatically at the end of the Subscription period unless renewed.
+Upon expiry or termination, the Licensee shall:
+    1. cease using the Software;
+    2. uninstall it from all computers;
+    3. permanently delete or destroy all copies under the Licensee’s control; and
+    4. delete all associated Licence Files,
+except to the extent retention is required by law or expressly permitted by an applicable third-party licence.
+Termination does not affect:
+    1. rights or liabilities accrued before termination;
+    2. the Licensee’s obligation to pay amounts already due;
+    3. the Company’s or Author’s right to pursue available remedies; or
+    4. provisions intended by their nature to survive termination, including intellectual-property, restrictions, disclaimers, liability limitations, governing-law and dispute provisions.
+
+19. Force majeure
+The Company shall not be liable for delay or failure to perform a non-payment obligation caused by circumstances beyond its reasonable control, including natural disaster, fire, flood, epidemic, war, civil disturbance, governmental action, sanctions, power failure, telecommunications failure, major cyber incident, failure of essential third-party infrastructure or labour dispute.
+The Company shall use reasonable efforts to mitigate the effects of the event and resume performance when reasonably possible.
+This section does not excuse the Licensee’s obligation to pay fees that became due before the force-majeure event.
+
+20. Export control and sanctions
+The Licensee shall comply with applicable export-control, import-control, trade-restriction and sanctions laws.
+The Licensee shall not export, re-export, transfer or make the Software available where prohibited by applicable law.
+The Company may refuse or suspend supply where reasonably necessary to comply with applicable sanctions or trade-control obligations.
+
+21. Assignment
+The Licensee may not assign, transfer, sublicense or otherwise dispose of this Agreement, the Subscription or any licence rights without the Company’s prior written consent.
+Any attempted assignment contrary to this section is ineffective to the extent permitted by law.
+The Company may assign or transfer this Agreement as part of a merger, restructuring, transfer of business or transfer of the relevant economic rights, provided that such transfer does not reduce mandatory rights of the Licensee.
+
+22. Notices
+Contractual notices concerning termination, breach, payment or legal claims shall be sent in writing by email, registered post, data box or another verifiable method.
+Notices to the Company shall be sent to the contact details stated in Section 28 unless the Company publishes or communicates updated details.
+A notice is deemed received in accordance with applicable law and, for email, when it enters the recipient’s information system without a delivery-failure notification, unless proven otherwise.
+Routine support correspondence does not constitute formal legal notice unless it clearly states otherwise.
+
+23. Amendments
+Any individually negotiated amendment to this Agreement must be made in writing.
+The Company may update standard terms for future Subscription periods, renewals or new purchases.
+A material amendment affecting an active fixed-term Subscription shall apply during that Subscription only where:
+    1. the Licensee expressly accepts it;
+    2. the amendment is required by law;
+    3. the amendment is necessary to address a material security risk; or
+    4. applicable law otherwise permits it.
+Mandatory consumer-law requirements remain unaffected.
+
+24. Entire agreement and order of precedence
+This Agreement, together with the applicable quotation, order confirmation, invoice, Licence File and any separately executed written agreement, constitutes the entire agreement between the Company and the Licensee concerning the proprietary Software.
+It supersedes prior oral or written communications concerning the same subject matter, except for fraudulent representations and obligations that cannot lawfully be excluded.
+In the event of conflict, the following order of precedence applies unless expressly agreed otherwise in writing:
+    1. a separately executed written agreement expressly modifying this Agreement;
+    2. the applicable order form or quotation;
+    3. this Agreement;
+    4. the Licence File, solely regarding technical licence parameters; and
+    5. Documentation.
+Third-party licences are not superseded by this section. They continue to govern the corresponding third-party components independently.
+
+25. Severability
+If any provision of this Agreement is held to be invalid, unlawful or unenforceable, that provision shall be interpreted or limited to the minimum extent necessary to make it valid and enforceable where legally possible.
+The remaining provisions shall remain in full force and effect.
+Invalidity of a provision under the law applicable to one category of Licensee does not make it invalid for another category where it may lawfully apply.
+
+26. No waiver
+Failure or delay by the Company or the Author in exercising a right or remedy does not waive that right or remedy.
+A waiver is effective only if made expressly and in writing and applies only to the specific circumstances for which it is given.
+
+27. Governing law and dispute resolution
+This Agreement and all non-contractual obligations arising out of or relating to it shall be governed by the laws of the Czech Republic, excluding its conflict-of-law rules to the extent permitted by applicable law.
+The United Nations Convention on Contracts for the International Sale of Goods shall not apply.
+Before commencing court proceedings, the parties shall use reasonable efforts to resolve any dispute through good-faith negotiations.
+27.1 Business Licensees
+Where the Licensee enters into this Agreement in connection with its business, profession, research institution or other professional activity, the courts of the Czech Republic shall have exclusive jurisdiction over disputes arising out of or relating to this Agreement.
+To the extent a valid agreement on local jurisdiction may be made, the dispute shall be heard by the court having subject-matter jurisdiction for the registered office of SEQme s.r.o.
+27.2 Consumers
+Where the Licensee is a consumer, this section does not deprive the Licensee of the protection of mandatory provisions of the law that would otherwise apply.
+Jurisdiction over consumer disputes shall be determined by mandatory applicable law. Nothing in this Agreement requires a consumer to bring proceedings exclusively before a court that the consumer could not validly be required to use.
+Where required by Czech consumer law, information concerning applicable out-of-court consumer dispute resolution shall be provided separately by the Company.
+
+28. Contact details
+SEQme s.r.o.
+Dlouhá 176
+263 01 Dobříš
+Czech Republic
+VAT ID: CZ24312819
+Email: software@seqme.eu
+Website: https://www.seqme.eu

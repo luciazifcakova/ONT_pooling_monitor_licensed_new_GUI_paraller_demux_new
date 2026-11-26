@@ -1,0 +1,687 @@
+name: Build ONT Pooling Monitor
+
+on:
+  workflow_dispatch:
+
+  push:
+    branches:
+      - main
+      - development
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-application:
+    name: ${{ matrix.artifact_name }}
+    runs-on: ${{ matrix.runner }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2022
+            artifact_name: ONT-Pooling-Monitor-Windows-x64
+
+          - runner: ubuntu-22.04
+            artifact_name: ONT-Pooling-Monitor-Ubuntu-22.04-x64
+
+          - runner: ubuntu-24.04
+            artifact_name: ONT-Pooling-Monitor-Ubuntu-24.04-x64
+
+    steps:
+      # =====================================================
+      # Checkout and Python
+      # =====================================================
+
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            backend/requirements.txt
+            backend/requirements-build.txt
+            frontend/requirements.txt
+            frontend/requirements-build.txt
+
+      - name: Show repository files
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "Repository directory:"
+          pwd
+
+          echo "Backend files:"
+          find backend -maxdepth 2 -type f -print | sort
+
+          echo "Frontend files:"
+          find frontend -maxdepth 3 -type f -print | sort
+
+      - name: Check Python syntax
+        shell: bash
+        run: |
+          python -m compileall -q backend/ frontend/
+
+      - name: Check for undefined Python names
+        shell: bash
+        run: |
+          python -m pip install ruff
+          python -m ruff check --select F821,F822,F823 backend/ frontend/
+
+      - name: Verify shared licensing modules
+        shell: bash
+        run: |
+          python - <<'PY'
+          import ast
+          from pathlib import Path
+
+          for filename in ["licensing.py", "state_lock.py"]:
+              backend = Path("backend") / filename
+              frontend = Path("frontend") / filename
+
+              backend_ast = ast.dump(
+                  ast.parse(backend.read_text(encoding="utf-8")),
+                  include_attributes=False
+              )
+
+              frontend_ast = ast.dump(
+                  ast.parse(frontend.read_text(encoding="utf-8")),
+                  include_attributes=False
+              )
+
+              if backend_ast != frontend_ast:
+                  raise SystemExit(
+                      f"ERROR: Python code differs in {filename}"
+                  )
+
+              print(f"OK: {filename} has identical Python structure")
+          PY
+
+      # =====================================================
+      # System dependencies
+      # =====================================================
+
+      - name: Install Linux system dependencies
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            patchelf \
+            libegl1 \
+            libgl1 \
+            libxkbcommon-x11-0 \
+            libxcb-cursor0 \
+            libxcb-icccm4 \
+            libxcb-image0 \
+            libxcb-keysyms1 \
+            libxcb-render-util0 \
+            libxcb-xinerama0
+
+      # =====================================================
+      # Python dependencies
+      # =====================================================
+
+      - name: Install backend dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          python -m pip install --upgrade pip setuptools wheel
+          python -m pip install -r backend/requirements.txt
+          python -m pip install -r backend/requirements-build.txt
+
+      - name: Install frontend dependencies
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          python -m pip install -r frontend/requirements.txt
+          python -m pip install -r frontend/requirements-build.txt
+          python -m pip check
+
+      - name: Verify Python imports
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          python -c "import cryptography; print('cryptography OK')"
+          python -c "from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey; print('Ed25519 OK')"
+          python -c "import ahocorasick; print('ahocorasick OK')"
+          python -c "import nuitka; print('Nuitka OK')"
+          python -c "import PySide6; print('PySide6 OK')"
+
+      # =====================================================
+      # Validate required source files and licensing setup
+      # =====================================================
+
+      - name: Validate application resources
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          test -f backend/pooling_monitor.py
+          test -f backend/trial_check.py
+          test -f backend/licensing.py
+
+          test -f frontend/pooling_monitor_gui_qt_eula.py
+          test -f frontend/licensing.py
+          test -f frontend/Seqme-logo-colour.png
+          test -f frontend/EULA.txt
+          test -f frontend/manual.html
+          test -f frontend/app_icon.ico
+
+          # The frontend and backend must verify licences with the exact same
+          # public key and licensing rules.
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+
+          backend = Path("backend/licensing.py").read_bytes()
+          frontend = Path("frontend/licensing.py").read_bytes()
+
+          if backend != frontend:
+              raise SystemExit(
+                  "backend/licensing.py and frontend/licensing.py differ. "
+                  "Keep the two copies identical."
+              )
+
+          text = backend.decode("utf-8")
+          if "PUT_YOUR_PUBLIC_KEY_HERE" in text:
+              raise SystemExit(
+                  "The Ed25519 public key placeholder is still present in licensing.py."
+              )
+
+          print("licensing.py SHA256:", hashlib.sha256(backend).hexdigest())
+          print("Licensing source and public-key configuration OK")
+          PY
+
+      # =====================================================
+      # Build backend with Nuitka
+      # =====================================================
+
+      - name: Build backend on Linux
+        if: runner.os == 'Linux'
+        working-directory: backend
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          python -m nuitka \
+            --mode=standalone \
+            --static-libpython=no \
+            --include-module=trial_check \
+            --python-flag=no_docstrings \
+            --include-module=licensing \
+            --assume-yes-for-downloads \
+            --output-dir=../build-backend \
+            --output-filename=pooling_monitor \
+            pooling_monitor.py
+
+      - name: Build backend on Windows
+        if: runner.os == 'Windows'
+        working-directory: backend
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          python -m nuitka `
+            --mode=standalone `
+            --msvc=latest `
+            --static-libpython=no `
+            --include-module=trial_check `
+            --python-flag=no_docstrings `
+            --include-module=licensing `
+            --assume-yes-for-downloads `
+            --output-dir=../build-backend `
+            --output-filename=pooling_monitor.exe `
+            pooling_monitor.py
+
+      # =====================================================
+      # Verify backend without launching it
+      # =====================================================
+
+      - name: Verify Linux backend
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          BACKEND_DIST="build-backend/pooling_monitor.dist"
+          test -d "$BACKEND_DIST"
+
+          echo "Backend files:"
+          find "$BACKEND_DIST" -maxdepth 2 -type f -print | sort
+
+          if [ -f "$BACKEND_DIST/pooling_monitor" ]; then
+            BACKEND_EXECUTABLE="$BACKEND_DIST/pooling_monitor"
+          elif [ -f "$BACKEND_DIST/pooling_monitor.bin" ]; then
+            BACKEND_EXECUTABLE="$BACKEND_DIST/pooling_monitor.bin"
+          else
+            echo "::error::Compiled Linux backend executable not found."
+            exit 1
+          fi
+
+          chmod +x "$BACKEND_EXECUTABLE"
+          file "$BACKEND_EXECUTABLE"
+
+      - name: Verify Windows backend
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $BackendDist = "build-backend\pooling_monitor.dist"
+          $BackendExecutable = Join-Path $BackendDist "pooling_monitor.exe"
+
+          if (-not (Test-Path $BackendDist -PathType Container)) {
+              throw "Backend standalone directory is missing: $BackendDist"
+          }
+
+          if (-not (Test-Path $BackendExecutable -PathType Leaf)) {
+              throw "Backend executable is missing: $BackendExecutable"
+          }
+
+      # =====================================================
+      # Build frontend with Nuitka (native compilation)
+      # =====================================================
+
+      - name: Build Linux frontend
+        if: runner.os == 'Linux'
+        working-directory: frontend
+        shell: bash
+        run: |
+          set -euxo pipefail
+          python -m nuitka \
+            --mode=standalone \
+            --static-libpython=no \
+            --enable-plugin=pyside6 \
+            --include-module=licensing \
+            --python-flag=no_docstrings \
+            --include-data-files=Seqme-logo-colour.png=Seqme-logo-colour.png \
+            --include-data-files=EULA.txt=EULA.txt \
+            --include-data-files=manual.html=manual.html \
+            --include-data-files=app_icon.ico=app_icon.ico \
+            --assume-yes-for-downloads \
+            --output-dir=../build-frontend \
+            --output-filename=ONT_Pooling_Monitor \
+            pooling_monitor_gui_qt_eula.py
+
+      - name: Build Windows frontend
+        if: runner.os == 'Windows'
+        working-directory: frontend
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          python -m nuitka `
+            --mode=standalone `
+            --msvc=latest `
+            --static-libpython=no `
+            --enable-plugin=pyside6 `
+            --include-module=licensing `
+            --python-flag=no_docstrings `
+            --include-data-files=Seqme-logo-colour.png=Seqme-logo-colour.png `
+            --include-data-files=EULA.txt=EULA.txt `
+            --include-data-files=manual.html=manual.html `
+            --include-data-files=app_icon.ico=app_icon.ico `
+            --windows-icon-from-ico=app_icon.ico `
+            --windows-console-mode=disable `
+            --assume-yes-for-downloads `
+            --output-dir=../build-frontend `
+            --output-filename=ONT_Pooling_Monitor.exe `
+            pooling_monitor_gui_qt_eula.py
+          if ($LASTEXITCODE -ne 0) { throw "Nuitka frontend build failed" }
+
+      - name: Normalize frontend distribution directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mv build-frontend/pooling_monitor_gui_qt_eula.dist build-frontend/ONT_Pooling_Monitor
+
+      # =====================================================
+      # Add backend and external resources to final folder
+      # =====================================================
+
+      - name: Assemble Linux application
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          GUI_DIST="build-frontend/ONT_Pooling_Monitor"
+          BACKEND_DIST="build-backend/pooling_monitor.dist"
+          BACKEND_DESTINATION="$GUI_DIST/pooling_monitor.dist"
+
+          test -d "$GUI_DIST"
+          test -d "$BACKEND_DIST"
+
+          mkdir -p "$BACKEND_DESTINATION"
+          cp -a "$BACKEND_DIST/." "$BACKEND_DESTINATION/"
+
+          # Keep legal/manual resources visible beside the executable too.
+          cp frontend/EULA.txt "$GUI_DIST/EULA.txt"
+          cp frontend/manual.html "$GUI_DIST/manual.html"
+
+          if [ -f "$BACKEND_DESTINATION/pooling_monitor" ]; then
+            chmod +x "$BACKEND_DESTINATION/pooling_monitor"
+          fi
+
+          if [ -f "$BACKEND_DESTINATION/pooling_monitor.bin" ]; then
+            chmod +x "$BACKEND_DESTINATION/pooling_monitor.bin"
+          fi
+
+          echo "Assembled Linux application:"
+          find "$GUI_DIST" -maxdepth 4 -type f -print | sort
+
+      - name: Assemble Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $GuiDist = "build-frontend\ONT_Pooling_Monitor"
+          $BackendDist = "build-backend\pooling_monitor.dist"
+          $BackendDestination = Join-Path $GuiDist "pooling_monitor.dist"
+
+          if (-not (Test-Path $GuiDist -PathType Container)) {
+              throw "Frontend distribution is missing: $GuiDist"
+          }
+
+          if (-not (Test-Path $BackendDist -PathType Container)) {
+              throw "Backend distribution is missing: $BackendDist"
+          }
+
+          New-Item -ItemType Directory -Force -Path $BackendDestination | Out-Null
+          Copy-Item -Path "$BackendDist\*" -Destination $BackendDestination -Recurse -Force
+
+          Copy-Item "frontend\EULA.txt" "$GuiDist\EULA.txt" -Force
+          Copy-Item "frontend\manual.html" "$GuiDist\manual.html" -Force
+
+          Write-Host "Assembled Windows application:"
+          Get-ChildItem -Path $GuiDist -Recurse
+
+      # =====================================================
+      # Verify assembled application without launching it
+      # =====================================================
+
+      - name: Verify assembled Linux application
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          GUI_DIST="build-frontend/ONT_Pooling_Monitor"
+          GUI_EXECUTABLE="$GUI_DIST/ONT_Pooling_Monitor"
+
+          test -f "$GUI_EXECUTABLE"
+          test -f "$GUI_DIST/EULA.txt"
+          test -f "$GUI_DIST/manual.html"
+
+          if [ -f "$GUI_DIST/pooling_monitor.dist/pooling_monitor" ]; then
+            BACKEND_EXECUTABLE="$GUI_DIST/pooling_monitor.dist/pooling_monitor"
+          elif [ -f "$GUI_DIST/pooling_monitor.dist/pooling_monitor.bin" ]; then
+            BACKEND_EXECUTABLE="$GUI_DIST/pooling_monitor.dist/pooling_monitor.bin"
+          else
+            echo "::error::Packaged Linux backend executable is missing."
+            exit 1
+          fi
+
+          chmod +x "$GUI_EXECUTABLE"
+          chmod +x "$BACKEND_EXECUTABLE"
+
+          file "$GUI_EXECUTABLE"
+          file "$BACKEND_EXECUTABLE"
+
+          echo "Linux application package is structurally complete."
+
+      - name: Verify assembled Windows application
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          $GuiDist = "build-frontend\ONT_Pooling_Monitor"
+
+          $RequiredFiles = @(
+              "$GuiDist\ONT_Pooling_Monitor.exe",
+              "$GuiDist\EULA.txt",
+              "$GuiDist\manual.html",
+              "$GuiDist\pooling_monitor.dist\pooling_monitor.exe"
+          )
+
+          foreach ($RequiredFile in $RequiredFiles) {
+              if (-not (Test-Path $RequiredFile -PathType Leaf)) {
+                  throw "Required packaged file is missing: $RequiredFile"
+              }
+          }
+
+          Write-Host "Windows application package is structurally complete."
+
+      # =====================================================
+      # Harden and audit release payload
+      # =====================================================
+
+      - name: Strip Linux application symbols
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dist=build-frontend/ONT_Pooling_Monitor
+          strip --strip-unneeded "$dist/ONT_Pooling_Monitor"
+          for exe in "$dist/pooling_monitor.dist/pooling_monitor" "$dist/pooling_monitor.dist/pooling_monitor.bin"; do
+            if [ -f "$exe" ]; then strip --strip-unneeded "$exe"; fi
+          done
+
+      # =====================================================
+      # Organize standalone payload under lib and add launchers
+      # =====================================================
+
+      - name: Organize Linux application and compile native launcher
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          dist=build-frontend/ONT_Pooling_Monitor
+          mv "$dist" "$dist.payload"
+          mkdir "$dist"
+          mv "$dist.payload" "$dist/lib"
+          cp "$dist/lib/EULA.txt" "$dist/lib/manual.html" "$dist/"
+          work="$RUNNER_TEMP/pooling-launcher"
+          mkdir -p "$work"
+          cat > "$work/launcher.c" <<'C'
+          #define _GNU_SOURCE
+          #include <stdio.h>
+          #include <stdlib.h>
+          #include <unistd.h>
+          #include <string.h>
+          #include <limits.h>
+          int main(int argc, char **argv) {
+              (void)argc;
+              char path[PATH_MAX], target[PATH_MAX];
+              ssize_t n = readlink("/proc/self/exe", path, sizeof(path)-1);
+              if (n < 0 || (size_t)n >= sizeof(path)-1) return 1;
+              path[n] = '\0';
+              char *slash = strrchr(path, '/');
+              if (!slash) return 1;
+              *slash = '\0';
+              int written = snprintf(target, sizeof(target), "%s/lib/ONT_Pooling_Monitor", path);
+              if (written < 0 || (size_t)written >= sizeof(target)) return 1;
+              argv[0] = target;
+              execv(target, argv);
+              perror("Cannot start ONT Pooling Monitor");
+              return 1;
+          }
+          C
+          gcc -O2 -Wall -Wextra -s "$work/launcher.c" -o "$dist/ONT_Pooling_Monitor"
+          chmod +x "$dist/ONT_Pooling_Monitor"
+          test -x "$dist/ONT_Pooling_Monitor"
+          file "$dist/ONT_Pooling_Monitor"
+          test -x "$dist/lib/ONT_Pooling_Monitor"
+          test -d "$dist/lib/pooling_monitor.dist"
+          ls -la "$dist"
+
+      - name: Organize Windows application and compile native launcher
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $Dist = Join-Path $PWD.Path 'build-frontend\ONT_Pooling_Monitor'
+          Move-Item -LiteralPath $Dist -Destination "$Dist.payload"
+          New-Item -ItemType Directory -Path $Dist | Out-Null
+          Move-Item -LiteralPath "$Dist.payload" -Destination (Join-Path $Dist 'lib')
+          Copy-Item "$Dist\lib\EULA.txt", "$Dist\lib\manual.html" -Destination $Dist
+
+          # Build intermediates stay outside the shipped application.
+          $Work = Join-Path $env:RUNNER_TEMP 'pooling-launcher'
+          New-Item -ItemType Directory -Force -Path $Work | Out-Null
+          Copy-Item 'frontend\app_icon.ico' "$Work\app_icon.ico"
+          @'
+          #define WIN32_LEAN_AND_MEAN
+          #include <windows.h>
+          #include <string>
+
+          int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR args, int) {
+              wchar_t path[32768];
+              DWORD n = GetModuleFileNameW(nullptr, path, 32768);
+              if (!n || n >= 32768) {
+                  MessageBoxW(nullptr, L"Cannot locate application launcher.", L"ONT Pooling Monitor", MB_OK | MB_ICONERROR);
+                  return 1;
+              }
+              std::wstring directory(path, n);
+              directory.resize(directory.find_last_of(L"\\/"));
+              std::wstring exe = directory + L"\\lib\\ONT_Pooling_Monitor.exe";
+              std::wstring command = L"\"" + exe + L"\"";
+              if (args && *args) { command += L" "; command += args; }
+              STARTUPINFOW si{};
+              si.cb = sizeof(si);
+              PROCESS_INFORMATION pi{};
+              if (!CreateProcessW(exe.c_str(), command.data(), nullptr, nullptr,
+                                  FALSE, 0, nullptr, nullptr, &si, &pi)) {
+                  DWORD error = GetLastError();
+                  std::wstring message = L"Cannot start application:\n" + exe +
+                      L"\nWindows error: " + std::to_wstring(error);
+                  MessageBoxW(nullptr, message.c_str(), L"ONT Pooling Monitor", MB_OK | MB_ICONERROR);
+                  return 1;
+              }
+              CloseHandle(pi.hThread);
+              DWORD code = 1;
+              if (WaitForSingleObject(pi.hProcess, INFINITE) == WAIT_OBJECT_0)
+                  GetExitCodeProcess(pi.hProcess, &code);
+              CloseHandle(pi.hProcess);
+              return static_cast<int>(code);
+          }
+          '@ | Set-Content -Encoding ascii "$Work\launcher.cpp"
+          '1 ICON "app_icon.ico"' | Set-Content -Encoding ascii "$Work\launcher.rc"
+
+          $VsWhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $VS = & $VsWhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+          if ($LASTEXITCODE -ne 0 -or -not $VS) { throw 'MSVC x64 compiler not found' }
+          $DevCmd = Join-Path $VS 'Common7\Tools\VsDevCmd.bat'
+          @"
+          @echo off
+          call "$DevCmd" -arch=x64 -host_arch=x64 || exit /b 1
+          cd /d "$Work" || exit /b 1
+          rc /nologo /fo launcher.res launcher.rc || exit /b 1
+          cl /nologo /std:c++17 /O2 /MT /EHsc launcher.cpp launcher.res /link /SUBSYSTEM:WINDOWS /OUT:launcher.exe user32.lib || exit /b 1
+          "@ | Set-Content -Encoding ascii "$Work\build-launcher.cmd"
+          & cmd.exe /d /c "`"$Work\build-launcher.cmd`""
+          if ($LASTEXITCODE -ne 0) { throw 'Native launcher compilation failed' }
+          Copy-Item "$Work\launcher.exe" "$Dist\ONT_Pooling_Monitor.exe"
+          foreach ($File in @('ONT_Pooling_Monitor.exe', 'EULA.txt', 'manual.html', 'lib\ONT_Pooling_Monitor.exe', 'lib\pooling_monitor.dist\pooling_monitor.exe')) {
+              if (-not (Test-Path (Join-Path $Dist $File) -PathType Leaf)) { throw "Missing packaged file: $File" }
+          }
+          Get-ChildItem $Dist
+
+      - name: Audit release for application source and signing keys
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from pathlib import Path
+          root = Path("build-frontend/ONT_Pooling_Monitor")
+          protected = {"pooling_monitor", "pooling_monitor_gui_qt_eula",
+                       "pooling_monitor_gui", "licensing", "trial_check"}
+          leaks = []
+          for p in root.rglob("*"):
+              if not p.is_file():
+                  continue
+              name = p.name.lower()
+              if (p.suffix.lower() in {".py", ".pyc", ".pyo", ".c", ".h", ".pdb"}
+                  and any(name == x or name.startswith(x + ".") for x in protected)):
+                  leaks.append(str(p))
+              if p.suffix.lower() in {".key", ".p12", ".pfx"} or (
+                  p.suffix.lower() == ".pem" and b"PRIVATE KEY-----" in p.read_bytes()):
+                  leaks.append(str(p))
+          if leaks:
+              raise SystemExit("Unexpected release files: " + ", ".join(leaks))
+          print("Application source-file audit passed (not a binary secrecy audit).")
+          PY
+
+      # =====================================================
+      # Create downloadable archives
+      # =====================================================
+
+      - name: Create Linux release archive
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+
+          mkdir -p release
+
+          tar \
+            -C build-frontend \
+            -czf "release/${{ matrix.artifact_name }}.tar.gz" \
+            ONT_Pooling_Monitor
+
+          sha256sum \
+            "release/${{ matrix.artifact_name }}.tar.gz" \
+            > "release/${{ matrix.artifact_name }}.tar.gz.sha256"
+
+          ls -lh release
+
+      - name: Create Windows release archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          New-Item -ItemType Directory -Force -Path release | Out-Null
+
+          $ArchivePath = "release\${{ matrix.artifact_name }}.zip"
+
+          Compress-Archive `
+            -Path "build-frontend\ONT_Pooling_Monitor" `
+            -DestinationPath $ArchivePath `
+            -Force
+
+          $Hash = Get-FileHash -Path $ArchivePath -Algorithm SHA256
+
+          "$($Hash.Hash.ToLower())  ${{ matrix.artifact_name }}.zip" |
+            Out-File -FilePath "$ArchivePath.sha256" -Encoding ascii
+
+          Get-ChildItem release
+
+      # =====================================================
+      # Upload GitHub Actions artifact
+      # =====================================================
+
+      - name: Upload application package
+        uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: release/*
+          if-no-files-found: error
+          retention-days: 14
