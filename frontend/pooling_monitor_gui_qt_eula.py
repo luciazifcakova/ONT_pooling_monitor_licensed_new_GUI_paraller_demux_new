@@ -20,7 +20,6 @@ from PySide6.QtWidgets import (
     QSplitter, QScrollArea, QTableView, QStyledItemDelegate, QHeaderView, QStyle, QTabWidget, QInputDialog
 )
 from licensing import (
-    CAP_ADVANCED_SETTINGS,
     CAP_CSV_EXPORT,
     CAP_DEMUX_EXPORT,
     CAP_FULL_INDEX_DETECTION,
@@ -699,27 +698,14 @@ class PoolingMonitorGUI(QWidget):
         self.target = QLineEdit("15000")
         self.minutes_per_file = QLineEdit("10")
 
-        # Advanced backend parameters. These are intentionally visible in the GUI
-        # but only enabled when a valid paid licence is installed.
-        self.window_size = QLineEdit("250")
-        self.max_index_distance = QLineEdit("80")
-        self.max_primer_variants = QLineEdit("4096")
-        self.report_every = QLineEdit("10000")
-        self.ignore_sample_regex = QLineEdit("_NK|NK")
+        # User-facing licensed settings. Detection parameters use backend defaults.
+        self.ignore_sample_regex = QLineEdit("_NK|_PK")
         self.top_unexpected = QLineEdit("10")
 
         # Prevent accidental non-numeric values in integer settings.
-        self.window_size.setValidator(QIntValidator(1, 1000000, self))
-        self.max_index_distance.setValidator(QIntValidator(0, 1000000, self))
-        self.max_primer_variants.setValidator(QIntValidator(1, 1000000000, self))
-        self.report_every.setValidator(QIntValidator(0, 1000000000, self))
         self.top_unexpected.setValidator(QIntValidator(1, 1000000, self))
 
         self.advanced_widgets = [
-            self.window_size,
-            self.max_index_distance,
-            self.max_primer_variants,
-            self.report_every,
             self.ignore_sample_regex,
             self.index_catalog,
             self.csv_output,
@@ -891,7 +877,7 @@ class PoolingMonitorGUI(QWidget):
         self.add_path_row(grid, 1, "Index TSV", self.pairing, self.pick_pairing)
         self.add_path_row(grid, 2, "Primer TSV", self.gene_primers, self.pick_gene_primers)
         self.index_catalog_button = self.add_path_row(
-            grid, 3, "Index catalogue TSV", self.index_catalog, self.pick_index_catalog
+            grid, 3, "Unexpected indexes TSV", self.index_catalog, self.pick_index_catalog
         )
         self.csv_output_button = self.add_path_row(
             grid, 4, "Results CSV", self.csv_output, self.pick_csv_output, button_text="Save as"
@@ -909,47 +895,37 @@ class PoolingMonitorGUI(QWidget):
         grid.addWidget(advanced_title, 6, 0, 1, 4)
 
         self.advanced_note = QLabel(
-            "Available after licence activation. The optional index catalogue enables "
+            "Available after licence activation. The optional Unexpected indexes TSV enables "
             "unexpected-index detection using the same primer/index rules as expected samples."
         )
         self.advanced_note.setWordWrap(True)
         self.advanced_note.setObjectName("advancedNote")
         grid.addWidget(self.advanced_note, 7, 0, 1, 4)
 
-        grid.addWidget(QLabel("Sequence window"), 8, 0)
-        grid.addWidget(self.window_size, 8, 1)
-        grid.addWidget(QLabel("Max index distance"), 8, 2)
-        grid.addWidget(self.max_index_distance, 8, 3)
-
-        grid.addWidget(QLabel("Max primer variants"), 9, 0)
-        grid.addWidget(self.max_primer_variants, 9, 1)
-        grid.addWidget(QLabel("Report every reads"), 9, 2)
-        grid.addWidget(self.report_every, 9, 3)
-
         regex_label = QLabel("Ignore samples for ETA (regex)")
         regex_help = QLabel("Examples: _NK|_PK   or   _NK$|_PK$")
         regex_help.setObjectName("fieldHelp")
-        grid.addWidget(regex_label, 10, 0)
-        grid.addWidget(self.ignore_sample_regex, 10, 1, 1, 2)
-        grid.addWidget(regex_help, 10, 3)
+        grid.addWidget(regex_label, 8, 0)
+        grid.addWidget(self.ignore_sample_regex, 8, 1, 1, 2)
+        grid.addWidget(regex_help, 8, 3)
 
-        grid.addWidget(QLabel("Top unexpected indices"), 11, 0)
-        grid.addWidget(self.top_unexpected, 11, 1)
-        unexpected_help = QLabel("Reported only when an index catalogue is provided")
+        grid.addWidget(QLabel("Top unexpected indices"), 9, 0)
+        grid.addWidget(self.top_unexpected, 9, 1)
+        unexpected_help = QLabel("Reported only when Unexpected indexes TSV is provided")
         unexpected_help.setObjectName("fieldHelp")
-        grid.addWidget(unexpected_help, 11, 2, 1, 2)
+        grid.addWidget(unexpected_help, 9, 2, 1, 2)
 
         self.run_button = QPushButton("Run monitoring")
         self.run_button.setObjectName("runButton")
         self.run_button.clicked.connect(self.run_script)
-        grid.addWidget(self.demux_enabled, 12, 0, 1, 4)
-        self.demux_button = self.add_path_row(grid, 13, "Demux directory", self.demux_dir, self.pick_demux_dir)
-        grid.addWidget(self.demux_trim, 14, 0, 1, 4)
+        grid.addWidget(self.demux_enabled, 10, 0, 1, 4)
+        self.demux_button = self.add_path_row(grid, 11, "Demux directory", self.demux_dir, self.pick_demux_dir)
+        grid.addWidget(self.demux_trim, 12, 0, 1, 4)
         note = QLabel("Restart replaces previously exported FASTQs in this directory.")
         note.setWordWrap(True)
-        grid.addWidget(note, 15, 0, 1, 4)
+        grid.addWidget(note, 13, 0, 1, 4)
         self.demux_enabled.toggled.connect(self.update_demux_controls)
-        grid.addWidget(self.run_button, 16, 0, 1, 2)
+        grid.addWidget(self.run_button, 14, 0, 1, 2)
 
         grid.setColumnStretch(1, 1)
         grid.setColumnStretch(2, 1)
@@ -1034,7 +1010,6 @@ class PoolingMonitorGUI(QWidget):
         payload = context.payload or {}
         self.trial_note.setVisible(not context.is_licensed)
 
-        advanced_enabled = context.allows(CAP_ADVANCED_SETTINGS)
         eta_regex_enabled = context.allows(CAP_ETA_REGEX)
         csv_enabled = context.allows(CAP_CSV_EXPORT)
         unexpected_enabled = context.allows(CAP_UNEXPECTED_INDEX_DETECTION)
@@ -1044,10 +1019,6 @@ class PoolingMonitorGUI(QWidget):
             self.demux_enabled.setChecked(False)
         self.demux_enabled.setEnabled(self.demux_allowed)
         self.update_demux_controls()
-        self.window_size.setEnabled(advanced_enabled)
-        self.max_index_distance.setEnabled(advanced_enabled)
-        self.max_primer_variants.setEnabled(advanced_enabled)
-        self.report_every.setEnabled(advanced_enabled)
         self.ignore_sample_regex.setEnabled(eta_regex_enabled)
         self.csv_output.setEnabled(csv_enabled)
         self.csv_output_button.setEnabled(csv_enabled)
@@ -1108,7 +1079,7 @@ class PoolingMonitorGUI(QWidget):
     def pick_index_catalog(self):
         path, _ = QFileDialog.getOpenFileName(
             self,
-            "Select index catalogue TSV",
+            "Select Unexpected indexes TSV",
             "",
             "TSV files (*.tsv);;Text files (*.txt);;All files (*)",
         )
@@ -1206,19 +1177,6 @@ class PoolingMonitorGUI(QWidget):
         licensed = context.is_licensed
 
         # Validate only controls enabled by individual paid capabilities.
-        if context.allows(CAP_ADVANCED_SETTINGS):
-            for label, field in [
-                ("Sequence window", self.window_size),
-                ("Max index distance", self.max_index_distance),
-                ("Max primer variants", self.max_primer_variants),
-                ("Report every reads", self.report_every),
-            ]:
-                if not field.text().strip():
-                    QMessageBox.warning(
-                        self, "Invalid advanced setting", f"{label} cannot be empty."
-                    )
-                    return
-
         if context.allows(CAP_UNEXPECTED_INDEX_DETECTION):
             if not self.top_unexpected.text().strip():
                 QMessageBox.warning(
@@ -1284,13 +1242,6 @@ class PoolingMonitorGUI(QWidget):
         if context.allows(CAP_CSV_EXPORT) and self.csv_output.text().strip():
             cmd.extend(["--csv-output", self.csv_output.text().strip()])
 
-        if context.allows(CAP_ADVANCED_SETTINGS):
-            cmd.extend([
-                "--window", self.window_size.text().strip(),
-                "--max-index-distance", self.max_index_distance.text().strip(),
-                "--max-primer-variants", self.max_primer_variants.text().strip(),
-                "--report-every", self.report_every.text().strip(),
-            ])
         if context.allows(CAP_ETA_REGEX) and ignore_regex:
             cmd.extend(["--ignore-sample-regex", ignore_regex])
         if context.allows(CAP_UNEXPECTED_INDEX_DETECTION):
@@ -1311,7 +1262,7 @@ class PoolingMonitorGUI(QWidget):
                 base = str(Path(self.csv_output.text().strip()).with_suffix(""))
                 self.log(f"Unexpected-index CSV: {base}_unexpected_indices.csv")
         if licensed and self.index_catalog.text().strip():
-            self.log(f"Index catalogue: {self.index_catalog.text().strip()}")
+            self.log(f"Unexpected indexes TSV: {self.index_catalog.text().strip()}")
         self.log("")
 
         self.worker = Worker(cmd, backend.parent)
@@ -1488,4 +1439,3 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
-
