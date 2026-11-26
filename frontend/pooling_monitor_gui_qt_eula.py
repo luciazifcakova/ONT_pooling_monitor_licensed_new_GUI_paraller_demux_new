@@ -699,7 +699,7 @@ class PoolingMonitorGUI(QWidget):
         self.minutes_per_file = QLineEdit("10")
 
         # User-facing licensed settings. Detection parameters use backend defaults.
-        self.ignore_sample_regex = QLineEdit("_NK|_PK")
+        self.ignore_sample_regex = QLineEdit("_NK|NK")
         self.top_unexpected = QLineEdit("10")
 
         # Prevent accidental non-numeric values in integer settings.
