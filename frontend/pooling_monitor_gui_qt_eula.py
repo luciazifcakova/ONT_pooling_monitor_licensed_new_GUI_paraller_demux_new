@@ -705,7 +705,7 @@ class PoolingMonitorGUI(QWidget):
         self.max_index_distance = QLineEdit("80")
         self.max_primer_variants = QLineEdit("4096")
         self.report_every = QLineEdit("10000")
-        self.ignore_sample_regex = QLineEdit("_NK|_PK")
+        self.ignore_sample_regex = QLineEdit("_NK|NK")
         self.top_unexpected = QLineEdit("10")
 
         # Prevent accidental non-numeric values in integer settings.
